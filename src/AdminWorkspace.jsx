@@ -11,6 +11,9 @@ import { valueIsPresent, valueAtPath, findNestedValue, recordsFrom, countFromPay
 import { driverDocumentActions, driverDocumentCollections, driverDocumentFileCount, driverDocumentFileEndpoint, driverDocumentPresentation, driverDocumentSubmissionDate, formatDriverDocumentFileCount, normalizeDriverDocumentStatus } from "./lib/driverDocuments.js";
 import { documentBelongsToDriver, documentHasDriverAssociation, driverIdentityIds, driverKycCounts, driverKycDocuments, kycReviewEndpoint, kycReviewPayload, reviewConflictMessage, reviewRequestError, reviewSuccessMessage, vehicleBelongsToDriver, vehicleHasDriverAssociation, vehiclePricingReviewEndpoint, vehiclePricingReviewPayload, vehiclePricingStatus, vehiclePricingVersion } from "./lib/kycDocuments.js";
 import { createConversationMessagePayload, settlementPolicyError } from "./lib/frontendValidation.js";
+import { documentLabel, readableIssue } from "./lib/documentLabels.js";
+import { estimateText, serviceModeLabel, tripTypeLabel, dispatchLevelLabel } from "./lib/adminOps.js";
+import { BookingTimeline, FleetVehiclesPanel, PartnerProfilePanels } from "./AdminOps.jsx";
 
 const pageInfo = {
   drivers: ["Drivers", "Review applications and update driver approval status."],
@@ -246,6 +249,7 @@ function detailEntries(record) {
     if (!value || typeof value !== "object" || depth > 3 || entries.length >= 24) return;
     for (const [key, child] of Object.entries(value)) {
       if (hidden.test(key) || requirementField.test(key)) continue;
+      if (!prefix && key === "partner_profile") continue; // shown in its own Partner profile panel
       const label = prefix ? `${prefix} / ${key.replace(/_/g, " ")}` : key.replace(/_/g, " ");
       if (child && typeof child === "object" && !Array.isArray(child)) visit(child, label, depth + 1);
       else if (Array.isArray(child)) {
@@ -281,7 +285,7 @@ function cleanIssueText(raw) {
   text = text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "");
   text = text.replace(/\b[0-9a-f]{16,}\b/gi, "");
   if (/[\\/]/.test(text)) text = text.split(/[\\/]/).pop();
-  text = text.trim().replace(/^[-:,\s]+/, "").replace(/\s+/g, " ");
+  text = readableIssue(text.trim().replace(/^[-:,\s]+/, "").replace(/\s+/g, " "));
   text = text.replace(/(^|:\s*)([a-z])/g, (match, prefix, char) => prefix + char.toUpperCase());
   return text;
 }
@@ -889,6 +893,8 @@ function DriverDetailsPage({ driverId, onBackToDrivers, onNavigate }) {
         {detailEntries(driver).length > 0 && <details className="driver-extra-details"><summary>Additional profile information</summary><dl className="profile-grid driver-detail-grid">{detailEntries(driver).map(([label, value]) => <div className="profile-field" key={label}><dt>{label}</dt><dd>{formatCell(value)}</dd></div>)}</dl></details>}
       </section>
 
+      <PartnerProfilePanels detail={driver}/>
+
       <section className="panel">
         <PanelTitle title="Driver documents" subtitle="Aadhaar verification and available submissions" icon={FileCheck2}/>
         <div className="driver-aadhaar-status"><b>Aadhaar verification status</b><span>{driverAadhaar.length ? [...new Set(driverAadhaar.map(docStatus))].join(", ") : "No Aadhaar submission found"}</span></div>
@@ -937,7 +943,7 @@ const reviewConfigs = {
   documents: { title: "Driver documents", endpoint: "/api/v1/admin/documents", idKeys: ["document_id", "id"], columns: [
     { label: "Document", value: row => firstValue(row, ["document_id", "id"]) },
     { label: "Driver", value: row => linkedDriverLabel(row) },
-    { label: "Type", value: row => firstValue(row, ["document_type", "document_kind", "kind", "type"]) },
+    { label: "Type", value: row => documentLabel(firstValue(row, ["document_type", "document_kind", "kind", "type"])) },
     { label: "Status", value: row => firstValue(row, ["status", "review_status", "decision"]) },
     { label: "Version", value: row => firstValue(row, ["version"]) },
     { label: "Latest", value: row => firstValue(row, ["is_latest", "latest"]) },
@@ -1440,6 +1446,7 @@ function BookingDetailsPage({ bookingId, onBackToBookings }) {
         })}
       </dl> : <p className="muted small">The API did not return fare amounts for this booking.</p>}
     </section>}
+    {!loading && booking && <BookingTimeline bookingId={bookingId}/>}
   </div>;
 }
 
@@ -1664,6 +1671,10 @@ function RideRequestsPanel({ customerName, customerPhone, onDetails, onCountChan
       { label: "Status", value: row => firstValue(row, ["status", "request_status"]), render: row => <RideStatusBadge value={firstValue(row, ["status", "request_status"])} /> },
       { label: "Pickup", value: row => bookingLocation(row, "pickup") || locationText(valueFor(row, ["pickup_label", "pickup", "origin"])) },
       { label: "Drop-off", value: row => bookingLocation(row, "dropoff") || locationText(valueFor(row, ["dropoff_label", "dropoff", "destination"])) },
+      { label: "Service", value: row => `${serviceModeLabel(row.service_mode)} · ${tripTypeLabel(row.trip_type)}` },
+      { label: "Car", value: row => row.preferred_vehicle || row.taxi_category_code?.replaceAll("_", " ") || row.customer_car_type?.replaceAll("_", " ") || row.vehicle_category || "-" },
+      { label: "Estimate", value: estimateText },
+      { label: "Dispatch", value: row => row.status === "open" ? dispatchLevelLabel(row.dispatch_level) : "-" },
       { label: "Requested", value: row => formatDateTime(firstValue(row, ["requested_at", "pickup_at", "created_at", "submitted_at"])) },
     ]}/>}
     <div className="ride-pagination"><span>Page {page}{total != null ? ` (${total} total)` : ""}</span><div className="queue-pagination"><button className="btn secondary" type="button" disabled={busy || page <= 1} onClick={() => setPage(current => Math.max(1, current - 1))}>Previous</button><button className="btn secondary" type="button" disabled={busy || !hasNext} onClick={() => setPage(current => current + 1)}>Next</button></div></div>
@@ -3716,7 +3727,7 @@ function KycDriverDocumentsPage({ focus, adminProfile, routeDriverId = "", onOpe
         const submissionDate = driverDocumentSubmissionDate(doc, doc._kind);
         const label = doc._kind === "aadhaar"
           ? "Aadhaar Card"
-          : String(valueFor(doc, ["kind", "document_type", "document_kind", "type"]) || "Document");
+          : documentLabel(valueFor(doc, ["kind", "document_type", "document_kind", "type"]) || "Document");
         return <div className="panel" key={`${doc._kind}-${docId}`}>
           <div className="manual-toolbar">
             <div>
@@ -3807,6 +3818,7 @@ function KycDriverDocumentsPage({ focus, adminProfile, routeDriverId = "", onOpe
       </table></div>}
       <div className="kyc-pagination"><span>Showing {firstVisibleDriver}-{lastVisibleDriver} of {filteredDrivers.length}</span><div className="queue-pagination"><button className="btn secondary" type="button" disabled={currentPage <= 1} onClick={() => setPage(current => Math.max(1, current - 1))}>Previous</button><span className="kyc-page-indicator">Page {currentPage} of {totalPages}</span><button className="btn secondary" type="button" disabled={currentPage >= totalPages} onClick={() => setPage(current => Math.min(totalPages, current + 1))}>Next</button></div></div>
     </section>
+    <FleetVehiclesPanel/>
   </div>;
 }
 

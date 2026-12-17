@@ -1,4 +1,6 @@
-export const DOCUMENT_TYPES = ['aadhaar', 'licence', 'registration', 'insurance', 'fitness', 'permit', 'profile_photo'];
+// Mirrors the backend DocumentType (app/schemas/document_updates.py).
+export const DOCUMENT_TYPES = ['aadhaar', 'licence', 'registration', 'insurance', 'fitness', 'permit', 'puc', 'police_verification', 'profile_photo',
+  'business_registration', 'business_pan', 'address_proof', 'tourist_licence'];
 export const REQUEST_STATUSES = ['requested', 'approved', 'rejected', 'cancelled', 'expired', 'completed'];
 export function listParams({ page, kind, driver, status, tab }) {
   const params = { page, per_page: 20 };

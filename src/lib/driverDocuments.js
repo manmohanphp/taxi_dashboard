@@ -1,3 +1,5 @@
+import { documentLabel } from "./documentLabels.js";
+
 export function driverDocumentCollections(driver) {
   return {
     documents: Array.isArray(driver?.documents) ? driver.documents : [],
@@ -17,7 +19,7 @@ export function driverDocumentPresentation(record, kind) {
   const documentKind = firstPresent(record, ["kind", "document_type", "document_kind", "type"]);
 
   return {
-    label: kind === "aadhaar" ? "Aadhaar submission" : documentKind ?? "-",
+    label: kind === "aadhaar" ? "Aadhaar submission" : documentLabel(documentKind),
     status: normalizeDriverDocumentStatus(record),
     uploadedAt: driverDocumentSubmissionDate(record, kind),
     fileCount: driverDocumentFileCount(record, kind),
