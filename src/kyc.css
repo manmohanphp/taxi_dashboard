@@ -407,3 +407,15 @@
   .kyc-pagination .queue-pagination { width: 100%; }
   .kyc-detail-page > .panel { padding: 15px; }
 }
+
+/* Fleet cars, partner cars, booking timeline, SOS alerts */
+.admin-car-photos { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 0; }
+.admin-car-photos img { width: 140px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #dce6f5; }
+.required-missing { color: #ad3b42; font-weight: 600; }
+.booking-timeline { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; border-left: 2px solid #dce6f5; display: grid; gap: 10px; }
+.booking-timeline li { position: relative; }
+.booking-timeline li::before { content: ""; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #9db4d8; }
+.booking-timeline li.sos::before { background: #d64545; }
+.booking-timeline li.sos b { color: #ad3b42; }
+.sos-alert { border-color: #f0b4b4; background: #fff4f4; }
+.sos-alert b { color: #ad3b42; }

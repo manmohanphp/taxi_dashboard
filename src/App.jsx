@@ -15,6 +15,7 @@ import { accountHeading, clearStoredAuthToken, dashboardListState, isAdminSectio
 import { normalizeIndianPhone, isValidOtpCode } from "./lib/frontendValidation.js";
 import AdminWorkspace from "./AdminWorkspace";
 import "./dashboard.css";
+import { SosAlertBanner } from "./AdminOps.jsx";
 
 const groups = [
   { title: "Overview", items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard }] },
@@ -699,6 +700,7 @@ function App() {
 
       <div className="page-content">
         {globalError && <div className="notice warning-notice"><AlertCircle size={18}/><div><b>Overview data unavailable</b><p>{globalError} Some admin endpoints may also be unavailable for the current role.</p></div><button className="icon-btn" onClick={() => setGlobalError("")}><X size={16}/></button></div>}
+        {admin && <SosAlertBanner onOpenBooking={openBooking}/>}
         {restrictedAdminSection && <div className="notice warning-notice" role="alert"><AlertCircle size={18}/><div><b>Admin access required</b><p>This section is available only to authorized TaxiGo administrators. No admin data or actions are available in this account.</p><button type="button" className="btn secondary" onClick={() => navigate("dashboard")}>Return to dashboard</button></div></div>}
         {!driverId && active === "dashboard" && (admin
           ? <Dashboard health={health} driverCount={driverCount} openBookingCount={openBookingCount} completedBookingCount={completedBookingCount} rideRequestCount={rideRequestCount} queueCount={queueCount} aadhaarQueueCount={aadhaarQueueCount} documentQueueCount={documentQueueCount} aadhaarQueueError={aadhaarQueueError} documentQueueError={documentQueueError} recent={recent} refreshing={overviewRefreshing} lastUpdated={overviewLastUpdated} onNavigate={navigate} onRefresh={() => loadOverview(me)} />

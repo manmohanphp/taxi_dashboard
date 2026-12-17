@@ -44,7 +44,7 @@ test("reads all 9 approved documents and the approved Aadhaar submission from dr
   assert.deepEqual(driverKycCounts([...collections.documents, ...collections.aadhaar]), { submitted: 10, pending: 0 });
 
   assert.deepEqual(driverDocumentPresentation(collections.documents[0], "documents"), {
-    label: "vehicle_registration",
+    label: "Vehicle registration",
     status: "approved",
     uploadedAt: "2026-10-29T11:30:00Z",
     fileCount: 1,

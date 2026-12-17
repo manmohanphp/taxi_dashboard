@@ -181,9 +181,9 @@ export default function CustomerManagement({ customerId = "", onOpenCustomer, on
       {detailBusy ? <div className="loading-row">Loading customer details...</div> : detailError ? <Feedback message={detailError} error/> : detail ? <>
         <div className="driver-detail-block"><h3>Customer information</h3>
           <dl className="profile-grid driver-detail-grid">
-            {detailEntries(detail).filter(([label]) => !/email|mail/i.test(label)).map(([label, value]) => <div className="profile-field" key={label}><dt>{label}</dt><dd>{formatCell(value)}</dd></div>)}
+            {detailEntries(detail).filter(([label]) => !/email|mail|emergency contact/i.test(label)).map(([label, value]) => <div className="profile-field" key={label}><dt>{label}</dt><dd>{formatCell(value)}</dd></div>)}
+            <div className="profile-field"><dt>SOS emergency contact</dt><dd>{detail.emergency_contact_name || detail.emergency_contact_phone ? [detail.emergency_contact_name, detail.emergency_contact_phone].filter(Boolean).join(" · ") : "Not set"}</dd></div>
           </dl>
-          {detailEntries(detail).filter(([label]) => !/email|mail/i.test(label)).length === 0 && <p className="muted small">The API returned this customer ID but no additional profile fields.</p>}
         </div>
         <form className="manual-form" onSubmit={updateCustomer}>
           <Field label="Display name" hint="Only the customer display name is editable by an administrator."><input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength="1" maxLength="100" required/></Field>

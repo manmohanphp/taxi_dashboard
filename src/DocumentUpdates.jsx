@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api, formatError } from './api';
+import { DOCUMENT_LABELS, documentLabel } from './lib/documentLabels';
 import { DOCUMENT_TYPES, REQUEST_STATUSES, decisionBody, listParams, reviewBody, versionFilePath, workflowTime } from './lib/documentUpdates';
 import './documentUpdates.css';
 
-const label = value => String(value || '—').replaceAll('_', ' ');
+const label = value => (DOCUMENT_LABELS[value] ? documentLabel(value) : String(value || '—').replaceAll('_', ' '));
 const changed = () => window.dispatchEvent(new Event('taxigo:document-updates-changed'));
 
 function VersionFiles({ slot, version, title }) {
