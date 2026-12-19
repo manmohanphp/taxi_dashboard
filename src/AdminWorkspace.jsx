@@ -1345,7 +1345,6 @@ function BookingDetailsPage({ bookingId, onBackToBookings }) {
   const currency = String(valueFor(booking, ["currency"]) ?? valueFor(fareSnapshot, ["currency"]) ?? "INR");
   const agreedFare = valueFor(booking, ["agreed_fare_paise", "fare_paise", "total_fare_paise"])
     ?? valueFor(fareSnapshot, ["total_paise", "offer_amount_paise"]);
-  const tollPaise = valueFor(booking, ["toll_paise"]) ?? valueFor(fareSnapshot, ["toll_paise"]);
   const discountPaise = valueFor(booking, ["discount_paise"]) ?? valueFor(fareSnapshot, ["discount_paise"]);
   const customerDisplay = resolvingContacts && !customerName && !customerPhone
     ? "Loading…"
@@ -1405,7 +1404,6 @@ function BookingDetailsPage({ bookingId, onBackToBookings }) {
     ["Approved rate per km", valueFor(fareSnapshot, ["approved_rate_paise_per_km"])],
     ["Base fare", valueFor(fareSnapshot, ["estimate_rules.base_fare_paise"])],
     ["Minimum fare", valueFor(fareSnapshot, ["estimate_rules.minimum_fare_paise"])],
-    ["Toll", tollPaise],
     ["Discount", discountPaise],
     ["Total", valueFor(fareSnapshot, ["total_paise"]) ?? agreedFare],
     ["Fare estimate ID", valueFor(booking, ["fare_estimate_id"]) ?? valueFor(fareSnapshot, ["estimate_id"])],

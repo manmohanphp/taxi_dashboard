@@ -46,7 +46,7 @@ test("fleet queue params, photo progress and verify errors", () => {
 
 test("charges show as rupee ranges", () => {
   assert.deepEqual(rateRangeLines({ day_min_paise: 50000, day_max_paise: 80000, night_min_paise: null, night_max_paise: null, km_min_paise: 1200, km_max_paise: 1200 }),
-    ["Day batta: ₹500 – ₹800", "Per km: ₹12"]);
+    ["Day charge: ₹500 – ₹800", "Per km: ₹12"]);
   assert.deepEqual(rateRangeLines(null), []);
   assert.equal(estimateText({ min_estimate_paise: 250000, max_estimate_paise: 310000 }), "₹2,500 – ₹3,100");
   assert.equal(estimateText({}), "-");
