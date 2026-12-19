@@ -18,12 +18,12 @@ export function rangeText(min, max) {
   return low || high || "-";
 }
 
-// vehicle_rate_ranges: day/night batta per day and per-km, each a min–max pair in paise.
+// vehicle_rate_ranges: day/night charge per day and per-km, each a min–max pair in paise.
 export function rateRangeLines(range) {
   if (!range || typeof range !== "object") return [];
   return [
-    ["Day batta", range.day_min_paise, range.day_max_paise],
-    ["Night batta", range.night_min_paise, range.night_max_paise],
+    ["Day charge", range.day_min_paise, range.day_max_paise],
+    ["Night charge", range.night_min_paise, range.night_max_paise],
     ["Per km", range.km_min_paise, range.km_max_paise],
   ].filter(([, min, max]) => min != null || max != null).map(([name, min, max]) => `${name}: ${rangeText(min, max)}`);
 }
